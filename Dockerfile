@@ -19,7 +19,8 @@ LABEL org.opencontainers.image.source="https://github.com/jatinpx/llm-gateway" \
       org.opencontainers.image.licenses="MIT"
 COPY --from=build /out/gateway /out/usage-worker /
 COPY config.dev.yaml /config.dev.yaml
-USER nonroot:nonroot
+# Numeric UID (distroless "nonroot") so Kubernetes runAsNonRoot can verify it.
+USER 65532:65532
 EXPOSE 8080 9091
 ENTRYPOINT ["/gateway"]
 CMD ["-config", "/config.dev.yaml"]
