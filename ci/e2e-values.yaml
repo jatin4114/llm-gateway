@@ -1,0 +1,9 @@
+# Values for the kind e2e job: unlimited tenant so the rollout test measures
+# availability, not rate limiting.
+redis:
+  persistence: {enabled: false}
+networkPolicy: {enabled: true}
+config:
+  tenants:
+    - id: demo
+      api_keys: ["${DEMO_API_KEY}"]
