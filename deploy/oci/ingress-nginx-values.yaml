@@ -1,0 +1,12 @@
+# ingress-nginx on OKE using the Always Free load balancer: flexible shape, 10 Mbps min = max.
+controller:
+  service:
+    annotations:
+      service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+      service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+      service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
+    # Keep client IPs for rate limiting and logs.
+    externalTrafficPolicy: Local
+  replicaCount: 2
+  resources:
+    requests: {cpu: 50m, memory: 90Mi}
