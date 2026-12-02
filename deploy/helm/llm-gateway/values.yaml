@@ -90,7 +90,7 @@ ingress:
 # (ElastiCache, Memorystore, Upstash: use rediss:// for TLS).
 redis:
   enabled: true
-  image: redis:7.4-alpine
+  image: docker.io/library/redis:7.4-alpine
   persistence:
     enabled: true
     size: 1Gi
