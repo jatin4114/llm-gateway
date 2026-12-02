@@ -1,0 +1,63 @@
+{{- if .Values.worker.enabled }}
+{{- $sel := dict "root" . "component" "usage-worker" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "llm-gateway.fullname" . }}-usage-worker
+  labels:
+    {{- include "llm-gateway.labels" . | nindent 4 }}
+    app.kubernetes.io/component: usage-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels: {{- include "llm-gateway.selector" $sel | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "llm-gateway.labels" . | nindent 8 }}
+        app.kubernetes.io/component: usage-worker
+      annotations:
+        checksum/secrets: {{ toJson .Values.secrets | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8090"
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: usage-worker
+          image: {{ include "llm-gateway.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/usage-worker"]
+          args: []
+          ports:
+            - {name: http, containerPort: 8090}
+          {{- include "llm-gateway.commonEnv" . | nindent 10 }}
+            # Unique consumer name per pod so the consumer group tracks each one.
+            - name: CONSUMER_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: USAGE_STREAM, value: {{ .Values.config.usage.stream | default "llm:usage" | quote }}}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources: {{- toYaml .Values.worker.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "llm-gateway.fullname" . }}-usage
+  labels: {{- include "llm-gateway.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "llm-gateway.selector" $sel | nindent 4 }}
+  ports:
+    - {name: http, port: 8090, targetPort: http}
+{{- end }}

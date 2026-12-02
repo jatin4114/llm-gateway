@@ -1,0 +1,117 @@
+image:
+  repository: ghcr.io/jatinpx/llm-gateway
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# ---------------------------------------------------------------------------
+# Secrets. Every key becomes an env var in the gateway and worker pods and can
+# be referenced from `config` as ${KEY}. In production, create the Secret out of
+# band (sealed-secrets, external-secrets, SOPS) and set existingSecret.
+# ---------------------------------------------------------------------------
+existingSecret: ""
+secrets: {}
+#  ACME_API_KEY: sk-...
+#  ADMIN_TOKEN: ...
+#  OPENAI_API_KEY: ...
+#  ANTHROPIC_API_KEY: ...
+
+# Gateway config file (see config.docker.yaml for every option).
+# server.addr / admin_addr / redis are injected by the chart.
+config:
+  server:
+    upstream_timeout: 120s
+    attempt_timeout: 30s
+    drain_delay: 5s
+    admin_token: ${ADMIN_TOKEN}
+  cache: {enabled: true, ttl: 1h}
+  circuit_breaker: {failure_threshold: 5, cooldown: 30s}
+  usage: {sink: redis, stream: "llm:usage"}
+  providers:
+    - {name: mock, type: mock, mock_latency: 50ms}
+  models:
+    - name: fast
+      targets: [{provider: mock, model: mock-fast, input_price_per_1m: 0.15, output_price_per_1m: 0.60}]
+  tenants:
+    - id: demo
+      api_keys: ["${DEMO_API_KEY}"]
+      requests_per_minute: 600
+      tokens_per_minute: 200000
+      monthly_budget_usd: 10
+
+gateway:
+  replicas: 2
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 65
+  pdb:
+    minAvailable: 1
+  # Must exceed config.server.drain_delay + time to finish long streams.
+  terminationGracePeriodSeconds: 60
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  extraEnv: []
+
+worker:
+  enabled: true
+  replicas: 2
+  resources:
+    requests: {cpu: 50m, memory: 32Mi}
+    limits: {memory: 128Mi}
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  host: llm.example.com
+  tls:
+    enabled: false
+    secretName: llm-gateway-tls
+    # e.g. cert-manager.io/cluster-issuer: letsencrypt
+  annotations:
+    # SSE: never buffer tokens, allow long streams.
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-body-size: "4m"
+
+# Bundled single-node Redis (fine for demos / small installs). For production
+# set enabled=false and point externalRedis.url at a managed Redis
+# (ElastiCache, Memorystore, Upstash: use rediss:// for TLS).
+redis:
+  enabled: true
+  image: redis:7.4-alpine
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: ""
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
+externalRedis:
+  url: ""
+  existingSecret: ""       # secret with key "redis-url" (overrides url)
+
+# OpenTelemetry: set an OTLP/HTTP endpoint to enable tracing.
+otel:
+  endpoint: ""             # e.g. http://otel-collector.observability:4318
+  samplerRatio: "0.1"
+
+metrics:
+  serviceMonitor:
+    enabled: false         # requires the Prometheus Operator CRDs
+    interval: 15s
+    labels: {}
+
+networkPolicy:
+  enabled: false

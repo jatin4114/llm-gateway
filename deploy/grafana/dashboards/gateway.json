@@ -1,0 +1,69 @@
+{
+  "title": "LLM Gateway",
+  "uid": "llm-gateway",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "type": "timeseries", "title": "Requests / sec by status",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum by (status) (rate(gateway_requests_total[1m]))", "legendFormat": "{{status}}"}]
+    },
+    {
+      "type": "timeseries", "title": "Latency p50 / p95 / p99",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {"expr": "histogram_quantile(0.5, sum by (le) (rate(gateway_request_duration_seconds_bucket[1m])))", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_request_duration_seconds_bucket[1m])))", "legendFormat": "p95"},
+        {"expr": "histogram_quantile(0.99, sum by (le) (rate(gateway_request_duration_seconds_bucket[1m])))", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Time to first token p95",
+      "gridPos": {"x": 0, "y": 8, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le, model) (rate(gateway_time_to_first_token_seconds_bucket[1m])))", "legendFormat": "{{model}}"}]
+    },
+    {
+      "type": "timeseries", "title": "Upstream outcomes",
+      "gridPos": {"x": 8, "y": 8, "w": 8, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum by (provider, outcome) (rate(gateway_upstream_requests_total[1m]))", "legendFormat": "{{provider}} {{outcome}}"}]
+    },
+    {
+      "type": "stat", "title": "Cache hit ratio",
+      "gridPos": {"x": 16, "y": 8, "w": 8, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}},
+      "targets": [{"expr": "sum(rate(gateway_cache_lookups_total{result=\"hit\"}[5m])) / sum(rate(gateway_cache_lookups_total[5m]))"}]
+    },
+    {
+      "type": "stat", "title": "Spend (USD, 1h)",
+      "gridPos": {"x": 16, "y": 12, "w": 8, "h": 4},
+      "datasource": {"uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}},
+      "targets": [{"expr": "sum(increase(gateway_cost_usd_total[1h]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Tokens / sec by tenant",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [{"expr": "sum by (tenant) (rate(gateway_tokens_total[1m]))", "legendFormat": "{{tenant}}"}]
+    },
+    {
+      "type": "timeseries", "title": "Fallbacks, rate-limited, open breakers",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "datasource": {"uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(gateway_fallbacks_total[1m]))", "legendFormat": "fallbacks/s"},
+        {"expr": "sum(rate(gateway_rate_limited_total[1m]))", "legendFormat": "rate limited/s"},
+        {"expr": "count(max by (target) (gateway_circuit_breaker_state) == 1) or vector(0)", "legendFormat": "open breakers"}
+      ]
+    }
+  ]
+}

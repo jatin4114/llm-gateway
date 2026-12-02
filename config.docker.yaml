@@ -1,0 +1,73 @@
+# Production-shaped config used by docker-compose. Secrets come from env vars.
+server:
+  addr: ":8080"
+  admin_addr: ":9091"
+  admin_token: ${ADMIN_TOKEN}
+  upstream_timeout: 120s
+  attempt_timeout: 30s
+  drain_delay: 2s
+
+redis:
+  addr: redis:6379
+
+cache:
+  enabled: true
+  ttl: 1h
+
+circuit_breaker:
+  failure_threshold: 5
+  cooldown: 30s
+
+usage:
+  sink: redis
+  stream: llm:usage
+
+providers:
+  - name: mock
+    type: mock
+    mock_latency: 50ms
+  - name: mock-flaky
+    type: mock
+    mock_latency: 30ms
+    mock_failure_rate: 0.3
+  - name: ollama
+    type: openai
+    base_url: ${OLLAMA_BASE_URL}
+  - name: openai
+    type: openai
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+  - name: anthropic
+    type: anthropic
+    api_key: ${ANTHROPIC_API_KEY}
+
+# Prices are illustrative; set them from each provider's pricing page.
+models:
+  - name: fast
+    targets:
+      - {provider: mock, model: mock-fast, input_price_per_1m: 0.15, output_price_per_1m: 0.60}
+  - name: resilient
+    targets:
+      - {provider: mock-flaky, model: mock-flaky, input_price_per_1m: 0.10, output_price_per_1m: 0.40}
+      - {provider: mock, model: mock-fast, input_price_per_1m: 0.15, output_price_per_1m: 0.60}
+  - name: local
+    targets:
+      - {provider: ollama, model: llama3.2}
+  - name: smart
+    strategy: fallback
+    targets:
+      - {provider: anthropic, model: claude-sonnet-5-5, input_price_per_1m: 3.0, output_price_per_1m: 15.0}
+      - {provider: openai, model: gpt-4.1, input_price_per_1m: 2.0, output_price_per_1m: 8.0}
+      - {provider: ollama, model: llama3.2}
+
+tenants:
+  - id: acme
+    api_keys: ["${ACME_API_KEY}"]
+    requests_per_minute: 100000
+    tokens_per_minute: 50000000
+  - id: free-tier
+    api_keys: ["${FREE_API_KEY}"]
+    requests_per_minute: 10
+    tokens_per_minute: 2000
+    monthly_budget_usd: 5
+    allowed_models: [fast, local]

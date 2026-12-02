@@ -1,0 +1,9 @@
+apiVersion: v2
+name: llm-gateway
+description: OpenAI-compatible LLM gateway with routing, fallback, rate limits, caching and usage metering
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/jatinpx/llm-gateway
+sources: [https://github.com/jatinpx/llm-gateway]
+keywords: [llm, gateway, openai, anthropic, ai, proxy]

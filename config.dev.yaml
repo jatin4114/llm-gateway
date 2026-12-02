@@ -1,0 +1,63 @@
+# Local dev config: runs with zero external dependencies (no Redis, no API keys).
+# Mock providers simulate upstreams; "flaky" fails 30% of the time so you can
+# watch fallback and the circuit breaker work.
+server:
+  addr: ":8080"
+  upstream_timeout: 60s
+
+cache:
+  enabled: true
+  ttl: 10m
+
+circuit_breaker:
+  failure_threshold: 5
+  cooldown: 15s
+
+usage:
+  sink: log
+
+providers:
+  - name: mock-primary
+    type: mock
+    mock_latency: 20ms
+  - name: mock-flaky
+    type: mock
+    mock_latency: 10ms
+    mock_failure_rate: 0.3
+  # Uncomment to use local models via Ollama (ollama serve; ollama pull llama3.2)
+  # - name: ollama
+  #   type: openai
+  #   base_url: http://localhost:11434/v1
+
+models:
+  - name: fast
+    targets:
+      - provider: mock-primary
+        model: mock-fast
+        input_price_per_1m: 0.15
+        output_price_per_1m: 0.60
+  - name: resilient # tries the flaky provider first, falls back to the healthy one
+    strategy: fallback
+    targets:
+      - provider: mock-flaky
+        model: mock-flaky
+        input_price_per_1m: 0.10
+        output_price_per_1m: 0.40
+      - provider: mock-primary
+        model: mock-fast
+        input_price_per_1m: 0.15
+        output_price_per_1m: 0.60
+
+tenants:
+  - id: acme
+    api_keys: ["sk-dev-acme"]
+    requests_per_minute: 100000
+    tokens_per_minute: 50000000
+  - id: loadtest # no limits (0 = unlimited); used by cmd/loadgen
+    api_keys: ["sk-dev-load"]
+  - id: free-tier
+    api_keys: ["sk-dev-free"]
+    requests_per_minute: 10
+    tokens_per_minute: 2000
+    monthly_budget_usd: 1
+    allowed_models: ["fast"]

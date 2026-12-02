@@ -1,0 +1,73 @@
+# Example production values. Copy, fill in, and store the result as the
+# GATEWAY_VALUES secret (or pass with -f). Never commit real secrets.
+image:
+  repository: ghcr.io/jatinpx/llm-gateway
+
+secrets:
+  ADMIN_TOKEN: "<openssl rand -hex 32>"
+  ACME_API_KEY: "sk-<openssl rand -hex 24>"
+  OPENAI_API_KEY: "sk-..."
+  ANTHROPIC_API_KEY: "sk-ant-..."
+
+config:
+  server:
+    upstream_timeout: 120s
+    attempt_timeout: 30s
+    drain_delay: 5s
+    admin_token: ${ADMIN_TOKEN}
+  cache: {enabled: true, ttl: 1h}
+  circuit_breaker: {failure_threshold: 5, cooldown: 30s}
+  usage: {sink: redis, stream: "llm:usage"}
+  providers:
+    - {name: anthropic, type: anthropic, api_key: "${ANTHROPIC_API_KEY}"}
+    - {name: openai, type: openai, base_url: https://api.openai.com/v1, api_key: "${OPENAI_API_KEY}"}
+  models:
+    # Prices are illustrative; set them from each provider's pricing page.
+    - name: smart
+      strategy: fallback
+      targets:
+        - {provider: anthropic, model: claude-sonnet-5-5, input_price_per_1m: 3.0, output_price_per_1m: 15.0}
+        - {provider: openai, model: gpt-4.1, input_price_per_1m: 2.0, output_price_per_1m: 8.0}
+    - name: fast
+      strategy: latency
+      targets:
+        - {provider: anthropic, model: claude-haiku-5-5, input_price_per_1m: 1.0, output_price_per_1m: 5.0}
+        - {provider: openai, model: gpt-4.1-mini, input_price_per_1m: 0.4, output_price_per_1m: 1.6}
+  tenants:
+    - id: acme
+      api_keys: ["${ACME_API_KEY}"]
+      requests_per_minute: 3000
+      tokens_per_minute: 2000000
+      monthly_budget_usd: 500
+
+gateway:
+  autoscaling: {enabled: true, minReplicas: 3, maxReplicas: 30}
+  pdb: {minAvailable: 2}
+
+ingress:
+  enabled: true
+  host: llm.yourdomain.com
+  tls:
+    enabled: true
+    secretName: llm-gateway-tls
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+
+# Prefer managed Redis in production.
+redis:
+  enabled: false
+externalRedis:
+  url: rediss://default:<password>@<host>:6379
+
+otel:
+  endpoint: http://otel-collector.observability:4318
+  samplerRatio: "0.1"
+
+metrics:
+  serviceMonitor: {enabled: true}
+
+networkPolicy:
+  enabled: true

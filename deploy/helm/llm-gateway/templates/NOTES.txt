@@ -1,0 +1,16 @@
+LLM Gateway {{ .Chart.AppVersion }} is deployed as "{{ .Release.Name }}".
+
+{{- if .Values.ingress.enabled }}
+API: http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}/v1
+{{- else }}
+Port-forward the API:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "llm-gateway.fullname" . }} 8080:{{ .Values.service.port }}
+  curl localhost:8080/v1/models -H "Authorization: Bearer $DEMO_API_KEY"
+{{- end }}
+
+Metrics / breaker state (internal):
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "llm-gateway.fullname" . }}-admin 9091
+  curl localhost:9091/metrics
+
+Smoke test:
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
