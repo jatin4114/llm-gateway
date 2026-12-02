@@ -81,11 +81,10 @@ helm repo add jetstack https://charts.jetstack.io
 helm upgrade --install cert-manager jetstack/cert-manager -n cert-manager --create-namespace --set crds.enabled=true --wait
 ```
 
-Then create a ClusterIssuer: use the `cluster-issuer.yaml` from [DEPLOY.md](DEPLOY.md#1-cluster-add-ons-once-per-cluster),
-named `letsencrypt`, with the `http01` solver and `ingressClassName: nginx`:
+Then create the `letsencrypt` ClusterIssuer (HTTP-01 through nginx):
 
 ```powershell
-kubectl apply -f cluster-issuer.yaml
+kubectl apply -f deploy/oci/cluster-issuer.yaml
 ```
 
 ## 7. Deploy the gateway
