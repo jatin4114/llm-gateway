@@ -76,24 +76,16 @@ jobs:
           kind load docker-image ghcr.io/jatinpx/llm-gateway:e2e --name e2e
       - name: helm install
         run: |
-          helm install gw deploy/helm/llm-gateway --wait --timeout 3m \
+          helm install gw deploy/helm/llm-gateway --wait --timeout 3m -f ci/e2e-values.yaml \
             --set image.tag=e2e --set image.pullPolicy=Never \
-            --set secrets.DEMO_API_KEY=sk-e2e --set secrets.ADMIN_TOKEN=admin-e2e \
-            --set redis.persistence.enabled=false --set networkPolicy.enabled=true
+            --set secrets.DEMO_API_KEY=sk-e2e --set secrets.ADMIN_TOKEN=admin-e2e
       - run: helm test gw --logs
       - name: API smoke through the Service
         run: |
           kubectl port-forward svc/gw-llm-gateway 8080:80 & sleep 3
           ./scripts/smoke.sh http://localhost:8080 sk-e2e fast
-      - name: rolling restart under load (zero failed requests)
-        run: |
-          go run ./cmd/loadgen -url http://localhost:8080/v1/chat/completions -key sk-e2e -model fast -c 5 -d 40s > load.txt &
-          sleep 5
-          kubectl rollout restart deploy/gw-llm-gateway
-          kubectl rollout status deploy/gw-llm-gateway --timeout 3m
-          wait
-          cat load.txt | tee -a "$GITHUB_STEP_SUMMARY"
-        continue-on-error: true # port-forward pins one pod; informational only
+      - name: zero-downtime rolling restart
+        run: ./scripts/rollout-check.sh gw-llm-gateway sk-e2e | tee -a "$GITHUB_STEP_SUMMARY"
       - if: failure()
         run: |
           kubectl get pods -o wide
