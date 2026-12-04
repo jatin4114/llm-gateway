@@ -148,6 +148,24 @@ rm /tmp/deployer.kubeconfig
 
 After this, every successful `release` on `main` triggers `deploy`.
 
+## Autoscaling and rollout check
+
+OKE doesn't ship a metrics server, and without one the autoscaler shows CPU as `<unknown>` and never scales:
+
+```powershell
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
+```
+```powershell
+helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system --set resources.requests.cpu=50m --set resources.requests.memory=100Mi --wait
+```
+
+To check that a rolling restart drops no requests (Git Bash, with `llm-gateway` as the current namespace).
+`PAUSE` keeps a rate-limited key under 120 requests a minute:
+
+```bash
+PAUSE=0.8 ./scripts/rollout-check.sh llm-gateway <tenant api key>
+```
+
 ## Cost alerts
 
 The script doesn't create these. They're one-time CLI commands, run in the home region against the root compartment (tenancy OCID):
