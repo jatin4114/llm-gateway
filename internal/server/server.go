@@ -17,16 +17,16 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/jatinpx/llm-gateway/internal/auth"
-	"github.com/jatinpx/llm-gateway/internal/budget"
-	"github.com/jatinpx/llm-gateway/internal/cache"
-	"github.com/jatinpx/llm-gateway/internal/config"
-	"github.com/jatinpx/llm-gateway/internal/metrics"
-	"github.com/jatinpx/llm-gateway/internal/provider"
-	"github.com/jatinpx/llm-gateway/internal/ratelimit"
-	"github.com/jatinpx/llm-gateway/internal/router"
-	"github.com/jatinpx/llm-gateway/internal/types"
-	"github.com/jatinpx/llm-gateway/internal/usage"
+	"github.com/jatin4114/llm-gateway/internal/auth"
+	"github.com/jatin4114/llm-gateway/internal/budget"
+	"github.com/jatin4114/llm-gateway/internal/cache"
+	"github.com/jatin4114/llm-gateway/internal/config"
+	"github.com/jatin4114/llm-gateway/internal/metrics"
+	"github.com/jatin4114/llm-gateway/internal/provider"
+	"github.com/jatin4114/llm-gateway/internal/ratelimit"
+	"github.com/jatin4114/llm-gateway/internal/router"
+	"github.com/jatin4114/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/usage"
 )
 
 type Deps struct {

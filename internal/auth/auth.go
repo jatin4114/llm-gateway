@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jatinpx/llm-gateway/internal/config"
+	"github.com/jatin4114/llm-gateway/internal/config"
 )
 
 type Tenant struct {

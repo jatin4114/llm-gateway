@@ -1,4 +1,4 @@
-module github.com/jatinpx/llm-gateway
+module github.com/jatin4114/llm-gateway
 
 go 1.26.0
 

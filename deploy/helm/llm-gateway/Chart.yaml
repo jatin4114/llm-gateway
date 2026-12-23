@@ -4,6 +4,6 @@ description: OpenAI-compatible LLM gateway with routing, fallback, rate limits, 
 type: application
 version: 0.1.0
 appVersion: "0.1.0"
-home: https://github.com/jatinpx/llm-gateway
-sources: [https://github.com/jatinpx/llm-gateway]
+home: https://github.com/jatin4114/llm-gateway
+sources: [https://github.com/jatin4114/llm-gateway]
 keywords: [llm, gateway, openai, anthropic, ai, proxy]

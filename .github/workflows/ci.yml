@@ -72,8 +72,8 @@ jobs:
         with: {cluster_name: e2e}
       - name: build image into kind
         run: |
-          docker build -t ghcr.io/jatinpx/llm-gateway:e2e --build-arg VERSION=e2e .
-          kind load docker-image ghcr.io/jatinpx/llm-gateway:e2e --name e2e
+          docker build -t ghcr.io/jatin4114/llm-gateway:e2e --build-arg VERSION=e2e .
+          kind load docker-image ghcr.io/jatin4114/llm-gateway:e2e --name e2e
       - name: helm install
         run: |
           helm install gw deploy/helm/llm-gateway --wait --timeout 3m -f ci/e2e-values.yaml \

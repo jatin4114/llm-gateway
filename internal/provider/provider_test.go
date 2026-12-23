@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 func collect(t *testing.T, s Stream) (string, *types.Usage, string) {

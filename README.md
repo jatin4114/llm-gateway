@@ -1,7 +1,7 @@
 # LLM Gateway
 
-[![ci](https://github.com/jatinpx/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/jatinpx/llm-gateway/actions/workflows/ci.yml)
-[![release](https://github.com/jatinpx/llm-gateway/actions/workflows/release.yml/badge.svg)](https://github.com/jatinpx/llm-gateway/actions/workflows/release.yml)
+[![ci](https://github.com/jatin4114/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/jatin4114/llm-gateway/actions/workflows/ci.yml)
+[![release](https://github.com/jatin4114/llm-gateway/actions/workflows/release.yml/badge.svg)](https://github.com/jatin4114/llm-gateway/actions/workflows/release.yml)
 
 A self-hosted, OpenAI-compatible gateway in Go that sits in front of many LLM providers (OpenAI, Anthropic, Ollama/vLLM, any OpenAI-compatible API) and adds what production AI traffic needs: **routing with fallback, circuit breaking, per-tenant rate limits, token and USD budgets, response caching, streaming, cost accounting, tracing and metrics**. It ships with a Helm chart and a CI/CD pipeline that tests it in a real Kubernetes cluster.
 

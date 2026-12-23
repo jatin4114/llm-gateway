@@ -18,9 +18,9 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/jatinpx/llm-gateway/internal/config"
-	"github.com/jatinpx/llm-gateway/internal/provider"
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/config"
+	"github.com/jatin4114/llm-gateway/internal/provider"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 var (
@@ -203,7 +203,7 @@ func (r *Router) record(ctx context.Context, t *Target, err error, d time.Durati
 
 // try runs fn against targets in strategy order until one succeeds or a
 // non-retriable error occurs.
-var tracer = otel.Tracer("github.com/jatinpx/llm-gateway/router")
+var tracer = otel.Tracer("github.com/jatin4114/llm-gateway/router")
 
 func (r *Router) try(ctx context.Context, route *Route, fn func(context.Context, *Target) error) (Result, error) {
 	var lastErr error

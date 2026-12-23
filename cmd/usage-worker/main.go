@@ -21,7 +21,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/jatinpx/llm-gateway/internal/usage"
+	"github.com/jatin4114/llm-gateway/internal/usage"
 )
 
 func envOr(k, def string) string {

@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 // Mock is an in-process provider for local demos, tests and load testing the

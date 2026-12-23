@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jatinpx/llm-gateway/internal/router"
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/router"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 type sseWriter struct {

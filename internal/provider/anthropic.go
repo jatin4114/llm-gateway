@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 const (

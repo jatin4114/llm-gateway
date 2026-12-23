@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 // OpenAI speaks the OpenAI Chat Completions API. Because that API is the de

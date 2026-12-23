@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jatinpx/llm-gateway/internal/config"
-	"github.com/jatinpx/llm-gateway/internal/provider"
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/config"
+	"github.com/jatin4114/llm-gateway/internal/provider"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 // stubProvider fails with a configurable error.

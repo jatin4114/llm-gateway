@@ -1,7 +1,7 @@
 # Example production values. Copy, fill in, and store the result as the
 # GATEWAY_VALUES secret (or pass with -f). Never commit real secrets.
 image:
-  repository: ghcr.io/jatinpx/llm-gateway
+  repository: ghcr.io/jatin4114/llm-gateway
 
 secrets:
   ADMIN_TOKEN: "<openssl rand -hex 32>"

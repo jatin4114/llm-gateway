@@ -13,7 +13,7 @@ RUN for svc in gateway usage-worker; do \
 
 FROM gcr.io/distroless/static-debian12:nonroot
 ARG VERSION=dev
-LABEL org.opencontainers.image.source="https://github.com/jatinpx/llm-gateway" \
+LABEL org.opencontainers.image.source="https://github.com/jatin4114/llm-gateway" \
       org.opencontainers.image.description="OpenAI-compatible LLM gateway" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.licenses="MIT"

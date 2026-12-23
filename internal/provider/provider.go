@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jatinpx/llm-gateway/internal/types"
+	"github.com/jatin4114/llm-gateway/internal/types"
 )
 
 // Provider is one upstream API. Implementations must be safe for concurrent use.
